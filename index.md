@@ -4,7 +4,11 @@ layout: homepage
 
 ## About Me
 
-Hi there, I am fortunate to be supervised by Prof. [Yang Xiang](https://nsclab.org/yang/) (IEEE Fellow) and Prof. [Aldeida Aleti](https://research.monash.edu/en/persons/aldeida-aleti/). Prior to joining Monash, I spent two wonderful years conducting research at Swinburne University of Technology, where I had the privilege of conducting research under the supervision of Prof. Yang Xiang, [Sheng Wen](https://experts.swinburne.edu.au/3615-sheng-wen), and [Xiaogang Zhu](https://researchers.adelaide.edu.au/profile/xiaogang.zhu) (ARC DECRA Fellow). Previously, I obtained my Bachelor's Degree from Central South University and Master's Degree from Tsinghua University.
+Hi there, I am fortunate to be supervised by Prof. [Yang Xiang](https://nsclab.org/yang/) (IEEE Fellow) and Prof. [Aldeida Aleti](https://research.monash.edu/en/persons/aldeida-aleti/).
+
+Prior to joining Monash, I spent two wonderful years conducting research at Swinburne University of Technology, where I had the privilege of conducting research under the supervision of Prof. Yang Xiang, [Sheng Wen](https://experts.swinburne.edu.au/3615-sheng-wen), and [Xiaogang Zhu](https://researchers.adelaide.edu.au/profile/xiaogang.zhu) (ARC DECRA Fellow). I subsequently followed Prof. Yang Xiang to Monash University to continue my PhD journey.
+
+Previously, I obtained my Bachelor's Degree from Central South University and Master's Degree from Tsinghua University.
 
 ## Research Interests
 
