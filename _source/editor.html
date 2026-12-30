@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写作台 · Enze Dai</title>
+<link rel="icon" href="/assets/img/monash-crest.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body{font-size:1rem}
+header{border-bottom:1px solid var(--line)}
+.bar,.row,.action,.segments,.toolbar{display:flex;align-items:center;gap:1rem}
+.bar{min-height:80px}
+.bar strong{font-weight:580}
+.bar a:last-child{margin-left:auto}
+.workspace{display:grid;grid-template-columns:246px 1fr;gap:clamp(2rem,5vw,5.2rem);padding:2.6rem 0}
+aside{border-right:1px solid var(--line);padding-right:1.45rem;min-width:0}
+aside h2{font:570 .92rem var(--sans);color:var(--muted);margin:2.1rem 0 .7rem}
+.action{justify-content:space-between;flex-wrap:wrap}
+.action h1{font-size:1.95rem}
+.action button,.new,.secondary{border-radius:8px;padding:.62rem .96rem;border:1px solid var(--line)}
+.action button,.new{font-weight:550;color:var(--paper);background:var(--ink)}
+.action button:hover,.new:hover{background:#244e85}
+aside .action button{padding:.62rem 0;font-size:.95rem;flex:1}
+aside .action{gap:.6rem}
+aside button.post{display:block;text-align:left;width:100%;padding:.7rem .58rem;border-radius:7px;overflow-wrap:anywhere}
+.post span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post:hover,.secondary:hover,.post[aria-current]{background:var(--faint)}
+small,aside label,.caption,.secondary{font-size:.89rem;color:var(--muted)}
+aside label{display:flex;gap:.4rem;align-items:center;margin-top:1rem}
+aside input{accent-color:var(--ink);width:16px;height:16px}
+[hidden]{display:none!important}
+form{min-width:0}
+form label{font-size:.94rem;display:block;flex:1;color:var(--body);min-width:0}
+form input,select,textarea{display:block;background:#fff;border:1px solid #d6dce4;border-radius:8px;font:1rem/1.6 var(--sans);color:var(--ink);padding:.6rem .8rem;width:100%;margin-top:.4rem}
+input:disabled,select:disabled{background:var(--faint)}
+form .row,form>label,details{margin-top:1.3rem}
+form .row{align-items:start}
+form input[name=title]{font-size:1.24rem;font-weight:550}
+textarea{resize:vertical;min-height:270px;line-height:1.8;padding:1.1rem}
+iframe{display:block;margin-top:.4rem;background:white;width:100%;height:330px;border:1px solid var(--line);border-radius:8px}
+summary{cursor:pointer;color:var(--blue)}
+details label{margin-top:.8rem}
+.caption{margin-top:.66rem}
+.toolbar{margin-top:1.45rem;align-items:baseline}
+.segments{margin-left:auto;gap:1.1rem;color:var(--muted);font-size:.97rem}
+.segments button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--blue)}
+#status{font-size:.96rem;margin-top:.8rem;color:var(--blue)}
+#status a{text-decoration:underline;margin-left:.8rem}
+#status[data-error=true]{color:#983905}
+#rebuild{color:var(--muted);margin-top:1.3rem;font-size:.93rem;text-decoration:underline;text-underline-offset:.3em}
+@media(max-width:800px){.workspace{grid-template-columns:1fr;gap:1.5rem;padding:1.5rem 0}aside{border:0;padding:0}aside h2{margin-top:1.1rem}#list{max-height:146px;overflow:auto}.bar{gap:.5rem}.action h1{font-size:1.55rem}form .row{display:grid;grid-template-columns:1fr 1fr}form .row label:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><strong>本地写作台</strong><a href="/zh/" target="_blank">查看主页</a></div></header>
+<div class="wrap workspace">
+<aside>
+  <div class="action"><button id="addBlog">＋ 博客</button><button id="addThought">＋ 想法</button></div>
+  <h2>我的内容</h2>
+  <div id="list"></div>
+  <label><input type="checkbox" id="examples">网站显示示例文章</label>
+  <button type="button" id="rebuild">从 Markdown 重新生成</button>
+</aside>
+<main>
+  <form id="writer">
+    <div class="action"><h1 id="mode">新建博客</h1><button id="save" type="submit">保存并更新网站</button></div>
+    <p id="status" role="status"></p>
+    <div class="row">
+      <label>语言<select name="language"><option value="zh">中文</option><option value="en">English</option></select></label>
+      <label>日期<input type="date" name="date" required></label>
+      <label>主题<input name="topic" placeholder="如 阅读、研究" maxlength="40"></label>
+    </div>
+    <label id="titleField"><span>标题</span><input name="title" placeholder="给这篇文章起个名字" maxlength="200"></label>
+    <div class="toolbar"><label for="body">正文 · Markdown</label><div class="segments">
+      <button type="button" id="edit" aria-pressed="true">编辑</button>
+      <button type="button" id="preview" aria-pressed="false">预览</button>
+    </div></div>
+    <textarea id="body" name="body" placeholder="从这里开始写。空一行分段，用 ## 添加小标题。" required></textarea>
+    <iframe title="正文预览" sandbox hidden></iframe>
+    <div class="caption" id="counter"></div>
+    <details id="options">
+      <summary>摘要、封面和网址</summary>
+      <label>摘要或首页短句<input name="summary" placeholder="留空会从正文中提取"></label>
+      <label id="imageField">封面<select name="cover"></select><small>添加自己的封面时，把图片放入 assets/img 文件夹，再刷新写作台。</small></label>
+      <label>网址名<input name="slug" maxlength="100" pattern="[a-z0-9][a-z0-9\-]*" placeholder="自动生成，也可填写英文短名，例如 reading-notes"><small>双语版本使用相同的网址名。保存后网址保持不变。</small></label>
+    </details>
+  </form>
+  <p class="caption">保存会更新本机的 Markdown、网页、搜索和 RSS。提交到 GitHub 后，访客才能看到改动。</p>
+</main>
+</div>
+<script type="module">
+import {marked} from './marked.mjs';
+const by=id=>document.getElementById(id);
+const form=by('writer'), fields=form.elements, text=by('body'), frame=document.querySelector('iframe');
+const value=key=>fields.namedItem(key).value.trim();
+const put=(key,v)=>{fields.namedItem(key).value=v||''};
+let data, kind='blog', active=null, unsaved=false, busy=false;
+const label=k=>k==='blog'?'博客':'想法';
+const dateNow=()=>{const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function notice(msg,err=false,href){
+  by('status').textContent=msg;by('status').dataset.error=String(err);
+  if(href){const link=document.createElement('a');link.href=href;link.textContent='查看成品';link.target='_blank';by('status').append(link)}
+}
+async function request(route,payload){
+  const res=await fetch('./'+route,payload?{method:'POST',headers:{'Content-Type':'application/json','X-Writer':'local'},body:JSON.stringify(payload)}:{});
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+function metrics(){
+  by('counter').textContent=text.value.replace(/\s/g,'').length+' 字符 · ⌘ / Ctrl + S 保存';
+}
+function renderList(){
+  by('examples').closest('label').hidden=!data.entries.some(e=>e.meta.sample==='true');
+  by('examples').checked=data.showSamples;
+  by('list').replaceChildren();
+  const entries=data.entries.filter(e=>e.meta.sample!=='true'&&e.meta.draft!=='true');
+  if(!entries.length)by('list').textContent='还没有自己的文章。';
+  entries.forEach(entry=>{
+    const button=document.createElement('button'), title=document.createElement('span'), detail=document.createElement('small');
+    button.className='post';
+    title.textContent=entry.meta.title;
+    detail.textContent=[label(entry.kind),entry.lang==='zh'?'中':'EN',entry.meta.date].join(' · ');
+    button.append(title,detail);
+    if(active&&entry.kind===active.kind&&entry.lang===active.lang&&entry.slug===active.slug)button.setAttribute('aria-current','true');
+    button.onclick=()=>start(entry.kind,entry);
+    by('list').append(button);
+  });
+}
+function preview(on){
+  if(on){
+    const css='body{color:#25344a;line-height:1.85;font:17px/1.85 system-ui;padding:0 16px;overflow-wrap:anywhere}pre{white-space:pre-wrap}h2{font-size:1.25em}a{color:#215bac;pointer-events:none}';
+    frame.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'"><style>${css}</style>`+marked.parse(text.value||'写下正文后，就能在这里看到排版。');
+  }
+  text.hidden=on;frame.hidden=!on;
+  by('preview').setAttribute('aria-pressed',String(on));by('edit').setAttribute('aria-pressed',String(!on));
+}
+function start(type,entry=null){
+  if(busy||(unsaved&&!confirm('有尚未保存的改动。要放弃并切换吗？')))return;
+  kind=type;active=entry;
+  const meta=entry?.meta||{}, isBlog=type==='blog';
+  form.reset();preview(false);
+  by('mode').textContent=(entry?'编辑':'新建')+label(type);
+  by('titleField').querySelector('span').textContent=isBlog?'标题':'标题（可选）';
+  fields.namedItem('title').required=isBlog;
+  fields.namedItem('title').placeholder=isBlog?'给这篇文章起个名字':'留空会选取正文开头';
+  by('imageField').hidden=!isBlog;
+  by('options').querySelector('summary').textContent=isBlog?'摘要、封面和网址':'首页短句和网址';
+  by('options').open=false;
+  const cover=fields.namedItem('cover');
+  cover.replaceChildren(new Option('无封面',''));
+  data.covers.forEach(name=>cover.add(new Option(name,name)));
+  put('language',entry?.lang||'zh');put('date',meta.date||dateNow());put('topic',meta.topic);
+  put('title',meta.title);put('summary',meta.preview||meta.summary);put('cover',meta.cover);put('body',entry?.body);put('slug',entry?.slug);
+  for(const key of ['language','slug'])fields.namedItem(key).disabled=!!entry;
+  unsaved=false;metrics();renderList();notice('');
+}
+function cut(s,n){const a=Array.from(s);return a.length>n?a.slice(0,n).join('')+'…':s}
+async function action(fn){
+  if(busy)return;
+  busy=true;by('save').disabled=true;by('examples').disabled=true;form.inert=true;
+  try{await fn()}catch(e){notice(e.message,true);renderList()}
+  finally{busy=false;by('save').disabled=false;by('examples').disabled=false;form.inert=false}
+}
+form.oninput=()=>{unsaved=true;metrics();notice('尚未保存')};
+form.addEventListener('invalid',e=>{if(e.target===text)preview(false);if(e.target.name==='slug')by('options').open=true},true);
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const body=value('body');
+  if(!body){preview(false);text.focus();return}
+  const summary=body.replace(/[#*_>\x60]/g,'').replace(/\s+/g,' ').trim(),lang=value('language');
+  const slug=value('slug')||value('date')+'-'+Date.now().toString(36).slice(-6);
+  const meta={...active?.meta,title:value('title')||cut(summary,lang==='zh'?18:48),date:value('date'),topic:value('topic')||(lang==='zh'?'随笔':'Notes'),summary:value('summary')||cut(summary,lang==='zh'?55:125)};
+  if(kind==='blog')meta.cover=value('cover');
+  else meta.preview=meta.summary;
+  const payload={kind,lang,slug,meta,body,revision:active?.revision};
+  await action(async()=>{
+    data=await request('save',payload);
+    active=data.entries.find(e=>e.kind===kind&&e.slug===slug&&e.lang===lang);
+    put('slug',slug);put('title',meta.title);
+    for(const key of ['language','slug'])fields.namedItem(key).disabled=true;
+    by('mode').textContent='编辑'+label(kind);
+    unsaved=false;renderList();
+    notice('已保存到本机，首页和列表已更新。',false,(lang==='zh'?'/zh/':'/')+(kind==='blog'?'blogs/':'thoughts/')+slug+'/');
+  });
+};
+by('preview').onclick=()=>preview(true);by('edit').onclick=()=>preview(false);
+by('addBlog').onclick=()=>start('blog');by('addThought').onclick=()=>start('thoughts');
+by('examples').onchange=()=>action(async()=>{
+  data=await request('samples',{show:by('examples').checked});renderList();notice(data.showSamples?'示例已恢复。':'示例已隐藏，原始文件保留。');
+});
+by('rebuild').onclick=()=>action(async()=>{
+  data=await request('build',{});renderList();notice('网站已根据磁盘上的 Markdown 重新生成。',false,'/zh/');
+});
+window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue=''}});
+window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();form.requestSubmit()}});
+try{data=await request('data');start('blog')}catch(e){notice('请在本机运行写作台后访问。'+e.message,true)}
+</script>
+</body>
+</html>
